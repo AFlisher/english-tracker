@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eceef3">
+<title>My English — 4 Weeks</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>📘</text></svg>">
+<style>
+:root{
+  --paper:#eceef3; --card:#f8f9fb; --ink:#16213e; --soft:#5a6480; --faint:#98a0b5;
+  --rule:#d3d8e4; --done:#0e7c66; --donebg:#dcece6; --gold:#b8860b; --bad:#b0413e;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;padding:22px 16px 60px;padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+.wrap{max-width:820px;margin:0 auto}
+.boot{font-family:var(--mono);font-size:12px;color:var(--faint);text-align:center;padding:60px 0}
+
+.eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+h1{font-family:var(--serif);font-size:26px;font-weight:600;margin:6px 0 16px;letter-spacing:-.01em}
+
+/* auth */
+.auth{max-width:380px;margin:8vh auto;background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:26px 22px}
+.auth h1{font-size:23px;margin:0 0 6px}
+.auth p{font-size:13.5px;color:var(--soft);line-height:1.5;margin:0 0 18px}
+.auth label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:0 0 5px}
+.auth input{width:100%;padding:12px 13px;font-size:16px;font-family:var(--sans);border:1px solid var(--rule);border-radius:8px;background:#fff;color:var(--ink);margin-bottom:13px}
+.auth input:focus{outline:2px solid var(--ink);outline-offset:1px}
+.btn{width:100%;padding:13px;min-height:48px;font-family:var(--sans);font-size:15px;font-weight:600;background:var(--ink);color:var(--paper);border:none;border-radius:8px;cursor:pointer}
+.btn:disabled{opacity:.5}
+.linkbtn{display:block;width:100%;margin-top:13px;background:none;border:none;font-family:var(--mono);font-size:11.5px;color:var(--soft);cursor:pointer;text-decoration:underline;padding:8px}
+.msg{font-size:13px;line-height:1.45;padding:10px 12px;border-radius:7px;margin-bottom:14px}
+.msg.err{background:#f8e4e3;color:var(--bad)}
+.msg.ok{background:var(--donebg);color:var(--done)}
+
+/* dashboard */
+.dash{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:15px 16px;margin-bottom:8px}
+.big{display:flex;align-items:baseline;gap:9px;margin-bottom:9px}
+.big b{font-family:var(--serif);font-size:34px;font-weight:600;line-height:1}
+.big span{font-family:var(--mono);font-size:11px;color:var(--soft);line-height:1.35}
+.big .pct{margin-left:auto;font-family:var(--mono);font-size:15px;font-weight:600;color:var(--done)}
+.bar{height:6px;background:var(--rule);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--done);width:0;transition:width .3s ease}
+.skills{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:14px}
+.sk .sn{font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin-bottom:4px}
+.sk.weak .sn{color:var(--gold)}
+.sk .sv{font-family:var(--mono);font-size:11px;margin-bottom:4px}
+.sk .b{height:4px;background:var(--rule);border-radius:2px;overflow:hidden}
+.sk .b i{display:block;height:100%;background:var(--done);width:0;transition:width .3s}
+.sk.weak .b i{background:var(--gold)}
+.streak{font-family:var(--mono);font-size:10.5px;color:var(--soft);margin-top:12px;padding-top:11px;border-top:1px solid var(--rule);line-height:1.5}
+.streak b{color:var(--ink)}
+
+.tabs{display:flex;gap:5px;overflow-x:auto;padding:16px 0 12px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;font-family:var(--mono);font-size:11.5px;padding:9px 14px;min-height:40px;border:1px solid var(--rule);background:none;color:var(--soft);border-radius:6px;cursor:pointer;white-space:nowrap}
+.tab[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.tab.full{border-color:var(--done);color:var(--done)}
+.tab.full[aria-selected=true]{background:var(--done);color:#fff}
+
+.day{background:var(--card);border:1px solid var(--rule);border-radius:10px;margin-bottom:10px;overflow:hidden}
+.day.now{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.day.done{background:var(--donebg);border-color:#aed4c8}
+.dh{display:flex;align-items:center;gap:9px;padding:12px 14px;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+.day.done .dh{border-bottom-color:#c2ded4}
+.dnum{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.dth{font-family:var(--serif);font-size:17px;font-weight:600;flex:1;min-width:130px}
+.dct{font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+.dct.now{color:var(--gold);font-weight:600}
+
+.row{display:flex;gap:11px;padding:11px 14px;border-bottom:1px solid #e6e9f0;align-items:flex-start}
+.day.done .row{border-bottom-color:#c9e0d7}
+.row:last-of-type{border-bottom:none}
+.tick{flex:0 0 auto;width:24px;height:24px;margin-top:1px;border:1.5px solid var(--faint);border-radius:5px;background:none;display:grid;place-items:center;cursor:pointer;padding:0}
+.tick[aria-pressed=true]{background:var(--done);border-color:var(--done)}
+.tick svg{width:13px;height:13px;opacity:0}
+.tick[aria-pressed=true] svg{opacity:1}
+.rc{flex:1;min-width:0}
+.rl{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:3px}
+.rt{font-size:14px;line-height:1.45}
+.hint{color:var(--faint);font-size:12.5px;margin-top:4px;line-height:1.4}
+.row.off .rt,.row.off .words{opacity:.45;text-decoration:line-through}
+.words{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.words span{font-family:var(--mono);font-size:11px;background:#e3e7ef;padding:3px 7px;border-radius:4px}
+.day.done .words span{background:#cfe4dc}
+a.src{display:inline-block;margin-top:5px;font-family:var(--mono);font-size:11px;color:#0d5c99;text-decoration:none;border-bottom:1px solid #b8d2e6;padding-bottom:1px}
+.long{display:inline-block;font-family:var(--mono);font-size:9px;background:var(--gold);color:#fff;padding:2px 6px;border-radius:3px;margin-right:6px;vertical-align:1px}
+.note{width:100%;border:1px solid var(--rule);border-radius:7px;background:#fffdf3;font-family:var(--sans);font-size:15px;padding:9px 11px;resize:vertical;min-height:44px;color:var(--ink)}
+.notewrap{padding:11px 14px 14px}
+
+.cp{border:1px dashed var(--faint);border-radius:10px;padding:14px;margin:14px 0 6px}
+.cp.done{border-style:solid;border-color:var(--done);background:var(--donebg)}
+.cph{display:flex;gap:11px;align-items:flex-start}
+.cpl{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:3px}
+
+.refs{margin-top:26px;padding-top:16px;border-top:1px solid var(--rule)}
+.refs h2{font-family:var(--serif);font-size:17px;font-weight:600;margin:0 0 4px}
+.refs p{font-size:12.5px;color:var(--soft);margin:0 0 12px;line-height:1.5}
+.reflist{display:grid;gap:7px}
+.ref{display:flex;gap:11px;align-items:center;padding:11px 13px;background:var(--card);border:1px solid var(--rule);border-radius:8px;text-decoration:none;color:var(--ink);min-height:48px}
+.ref b{font-family:var(--mono);font-size:11px;color:var(--done);flex:0 0 42px}
+.ref .rd{flex:1;font-size:13px;line-height:1.35}
+.ref .rd i{display:block;font-style:normal;font-size:11px;color:var(--faint);font-family:var(--mono);margin-top:2px}
+.ref .go{color:var(--faint)}
+
+.foot{display:flex;align-items:center;gap:12px;margin-top:22px;padding-top:13px;border-top:1px solid var(--rule);font-family:var(--mono);font-size:10.5px;color:var(--faint);flex-wrap:wrap}
+.foot button{font-family:var(--mono);font-size:10.5px;background:none;border:1px solid var(--rule);color:var(--soft);padding:8px 12px;min-height:36px;border-radius:5px;cursor:pointer}
+#st.ok{color:var(--done)}
+#st.bad{color:var(--bad)}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media(max-width:520px){
+  body{padding:16px 12px 44px}
+  h1{font-size:21px}
+  .skills{grid-template-columns:repeat(3,1fr)}
+  .big b{font-size:28px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="boot">Loading…</div></div>
+
+<script type="module">
+/* ══════════════════════════════════════════════════════════════
+   PASTE YOUR TWO SUPABASE KEYS HERE — nothing else needs editing
+   ══════════════════════════════════════════════════════════════ */
+const SUPABASE_URL = "https://brerxdwwguyttegynlzt.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJyZXJ4ZHd3Z3V5dHRlZ3lubHp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYxNzQwNjQsImV4cCI6MjEwMTc1MDA2NH0.HUt5CvRkj_FEErMBTuEVOA0INrN93nriV9m2VSiQ3mc";
+/* ══════════════════════════════════════════════════════════════ */
+
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const CONFIGURED = !SUPABASE_URL.startsWith("PASTE") && !SUPABASE_ANON_KEY.startsWith("PASTE");
+const sb = CONFIGURED ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+const CACHE = "eng-cache-v1";
+const START = new Date(2026, 7, 8);
+
+const BLOCKS = [
+  {id:"v", label:"Words",  min:"15 min"},
+  {id:"r", label:"Read",   min:"20 min"},
+  {id:"l", label:"Listen", min:"20 min"},
+  {id:"s", label:"Speak",  min:"15 min"},
+  {id:"w", label:"Write",  min:"20 min"}
+];
+const SRC = {
+  BNE:{n:"Breaking News English", u:"https://breakingnewsenglish.com/"},
+  BBC:{n:"BBC 6 Minute English",  u:"https://www.bbc.co.uk/learningenglish/english/features/6-minute-english"},
+  TC: {n:"The Conversation",      u:"https://theconversation.com/"},
+  WI: {n:"Write & Improve",       u:"https://writeandimprove.com/"},
+  EF: {n:"EF SET",                u:"https://www.efset.org/"}
+};
+const D = [
+["Education","analyse approach area assess assume authority available benefit concept consist","TC","university education","BBC","education","Should university be free for everyone? Give two reasons.","Describe the best teacher you ever had and what made them different.",0],
+["Technology in daily life","constitute context contract create data define derive distribute economy environment","BNE","smartphone","BBC","technology","What technology could you not live without, and why?","Do smartphones bring people closer together or push them apart?",0],
+["Money and the economy","establish estimate evident export factor finance formula function identify income","TC","cost of living","BBC","money","Is it better to save money or spend it on experiences?","Explain how prices in your city have changed in the last two years.",0],
+["Work and careers","indicate individual interpret involve issue labour legal legislate major method","BNE","remote working","BBC","work","Would you rather have a high salary or work you enjoy?","Describe the job you want in five years and the steps to reach it.",0],
+["Health","occur percent period policy principle proceed process require research respond","TC","public health","BBC","sleep","What is the single most important habit for staying healthy?","Should governments tax sugary drinks? Argue one side clearly.",0],
+["Cities","role section sector significant similar source specific structure theory vary","BNE","traffic","BBC","city","Describe your city to someone who has never visited it.","What one change would improve life in Cairo most? Revise it once.",1],
+["Environment and climate","achieve acquire administrate affect appropriate aspect assist category chapter commission","TC","climate change","BBC","plastic","Can individual actions help the environment, or only governments?","Describe one environmental problem where you live and a realistic solution.",0],
+["Media and news","community complex compute conclude conduct consequent construct consume credit culture","BNE","social media","BBC","news","Where do you get your news, and do you trust it?","Should social media companies be responsible for false information?",0],
+["Food and agriculture","design distinct element equate evaluate feature final focus impact injure","TC","farming","BBC","food","Describe a dish from your country so a stranger could picture it.","Is eating less meat a realistic solution to climate change?",0],
+["Science and research","institute invest item journal maintain normal obtain participate perceive positive","TC","scientific research","BBC","science","Which scientific discovery changed the world most? Defend your choice.","Should governments spend more on research than on infrastructure?",0],
+["Transport","potential previous primary purchase range region regulate relevant reside resource","BNE","electric cars","BBC","travel","How do you travel around your city, and what would you change?","Should cars be banned from city centres? Both sides, then your view.",0],
+["Culture and tradition","restrict secure seek select site strategy survey text tradition transfer","TC","cultural heritage","BBC","culture","Which tradition from your culture would you most want to keep alive?","Does globalisation threaten local cultures? Revise it once.",1],
+["Energy","alternative circumstance comment compensate component consent considerable constant constrain contribute","TC","renewable energy","BBC","energy","Should your country invest in solar power or nuclear power?","Explain why energy prices matter to ordinary families.",0],
+["Law and justice","convene coordinate core corporate correspond criteria deduce demonstrate document dominate","BNE","crime","BBC","police","Should punishment depend on the criminal's circumstances?","Are stricter laws or better education more effective at reducing crime?",0],
+["Migration","emphasis ensure exclude framework fund illustrate immigrate imply initial instance","TC","migration","BBC","moving abroad","What is the hardest part of living in a country that isn't your own?","What do countries gain and lose when skilled workers emigrate?",0],
+["Psychology and behaviour","interact justify layer link locate maximise minor negate outcome partner","TC","habits psychology","BBC","memory","Why do people find it so hard to keep new habits?","Describe a habit you changed successfully and how you did it.",0],
+["Sport and exercise","philosophy physical proportion publish react register rely remove scheme sequence","BNE","sport","BBC","exercise","Are professional athletes paid too much?","Should sport be compulsory in schools?",0],
+["Space and exploration","shift specify sufficient task technical technique technology valid volume acknowledge","TC","space exploration","BBC","space","Is space exploration worth its cost while problems remain on Earth?","Should space be explored by governments or private companies?",1],
+["Housing","access adequate annual apparent approximate attitude attribute civil code commit","BNE","housing rent","BBC","home","Describe your ideal home and why it suits you.","Why is housing becoming unaffordable in so many cities?",0],
+["Language and communication","communicate concentrate confer contrast cycle debate despite dimension domestic emerge","TC","learning languages","BBC","language learning","What has been hardest about learning English, and what helped?","Should every child be required to learn a second language?",0],
+["Ageing populations","error ethnic goal grant hence hypothesis implement implicate impose integrate","TC","ageing population","BBC","retirement","Who should care for elderly people: families or the state?","What problems does a country face when its population grows older?",0],
+["Water","internal investigate job label mechanism obvious occupy option output overall","TC","water scarcity","BBC","water","Is clean water a right, or a resource to be paid for?","Explain why water shortages are becoming more common.",0],
+["Art and museums","parallel parameter phase predict principal prior professional project promote regime","TC","museums","BBC","art","Should museums return objects taken from other countries?","Is public money well spent on art and museums?",0],
+["Artificial intelligence","resolve retain series statistic status stress subsequent sum summary undertake","TC","artificial intelligence","BBC","artificial intelligence","Will AI create more jobs than it destroys?","Should AI decide about people's education or employment?",1]
+];
+const CP = [
+"Reread your six written pieces. Note the three mistakes Write & Improve flagged most often — those are week 2's grammar targets.",
+"Re-record Day 1's speaking prompt. Compare it with the original file. What actually improved?",
+"Take the free test at efset.org. You should be at or near B2. Write the score down.",
+"Count how many of the 240 words you can define unaided. Under 180, revise for a week before weeks 5–8."
+];
+
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const dates=[]; { let c=new Date(START); while(dates.length<24){ if(c.getDay()!==5) dates.push(new Date(c)); c.setDate(c.getDate()+1);} }
+const same=(a,b)=>a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
+const fmt=d=>`${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`;
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const TICK='<svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.3l2.7 2.7L10 3"/></svg>';
+
+let state={}, week=1, user=null, timer=null, signup=false;
+const today=new Date();
+const app=document.getElementById("app");
+for(let i=0;i<24;i++) if(same(dates[i],today)) week=Math.floor(i/6)+1;
+
+const on=(i,b)=>!!state["d"+i+b];
+const dcount=i=>BLOCKS.reduce((n,b)=>n+(on(i,b.id)?1:0),0);
+const total=()=>{let n=0;for(let i=0;i<24;i++)n+=dcount(i);return n};
+const skill=b=>{let n=0;for(let i=0;i<24;i++)if(on(i,b))n++;return n};
+const fullDays=()=>{let n=0;for(let i=0;i<24;i++)if(dcount(i)===5)n++;return n};
+function streak(){let s=0;for(let i=23;i>=0;i--){if(dates[i]>today)continue;if(dcount(i)>0)s++;else break}return s}
+
+function status(txt,cls){const el=document.getElementById("st");if(el){el.textContent=txt;el.className=cls||""}}
+
+async function save(){
+  try{ localStorage.setItem(CACHE, JSON.stringify(state)); }catch(e){}
+  clearTimeout(timer);
+  timer=setTimeout(async()=>{
+    if(!sb||!user){ status("Saved on this device only",""); return; }
+    const {error}=await sb.from("progress").upsert(
+      {user_id:user.id, data:state, updated_at:new Date().toISOString()},
+      {onConflict:"user_id"}
+    );
+    status(error?"Offline — saved on this device":"Saved to your account", error?"bad":"ok");
+  },600);
+}
+
+async function loadState(){
+  try{ const c=localStorage.getItem(CACHE); if(c) state=JSON.parse(c); }catch(e){}
+  if(!sb||!user) return;
+  const {data,error}=await sb.from("progress").select("data").eq("user_id",user.id).maybeSingle();
+  if(!error && data && data.data) state=data.data;
+}
+
+/* ---------- auth screen ---------- */
+function renderAuth(msg,cls){
+  app.innerHTML=`<div class="auth">
+    <div class="eyebrow">B1+ → B2 · 24 days</div>
+    <h1>My English</h1>
+    <p>${CONFIGURED
+      ? "Sign in and your ticks follow you to any device — phone, iPad, laptop."
+      : "<b>Not connected yet.</b> Open index.html and paste your two Supabase keys at the top, then upload again."}</p>
+    ${msg?`<div class="msg ${cls||"err"}">${esc(msg)}</div>`:""}
+    ${CONFIGURED?`
+      <label for="em">Email</label>
+      <input id="em" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
+      <label for="pw">Password</label>
+      <input id="pw" type="password" autocomplete="${signup?"new-password":"current-password"}" placeholder="At least 6 characters">
+      <button class="btn" id="go">${signup?"Create account":"Sign in"}</button>
+      <button class="linkbtn" id="tog">${signup?"I already have an account":"First time here — create an account"}</button>
+    `:""}
+  </div>`;
+  if(!CONFIGURED) return;
+  document.getElementById("tog").onclick=()=>{signup=!signup;renderAuth()};
+  document.getElementById("go").onclick=doAuth;
+  document.getElementById("pw").onkeydown=e=>{if(e.key==="Enter")doAuth()};
+}
+async function doAuth(){
+  const email=document.getElementById("em").value.trim();
+  const password=document.getElementById("pw").value;
+  const btn=document.getElementById("go");
+  if(!email||password.length<6){ renderAuth("Enter your email and a password of at least 6 characters."); return; }
+  btn.disabled=true; btn.textContent="Working…";
+  const {data,error}= signup
+    ? await sb.auth.signUp({email,password})
+    : await sb.auth.signInWithPassword({email,password});
+  if(error){ renderAuth(error.message); return; }
+  if(!data.session){ renderAuth("Account created. Check your email to confirm, then sign in.","ok"); signup=false; return; }
+  user=data.session.user;
+  await loadState(); render();
+}
+
+/* ---------- main ---------- */
+function rowStart(i,b,label,min){
+  const o=on(i,b);
+  return `<div class="row${o?" off":""}"><button class="tick" aria-pressed="${o}" data-k="d${i}${b}" aria-label="Mark ${label} done">${TICK}</button><div class="rc"><div class="rl">${label} · ${min}</div>`;
+}
+const rowEnd=()=>`</div></div>`;
+
+function render(){
+  const done=total(), pct=Math.round(done/120*100);
+  let h=`<div class="eyebrow">B1+ → B2 · 8 Aug – 3 Sep 2026 · Fridays off</div><h1>Four weeks, twenty-four days</h1>`;
+
+  h+=`<div class="dash"><div class="big"><b>${done}</b><span>of 120 blocks<br>${fullDays()} full days</span><span class="pct">${pct}%</span></div>
+      <div class="bar"><i style="width:${pct}%"></i></div><div class="skills">`;
+  for(const b of BLOCKS){
+    const n=skill(b.id), weak=["v","s","w"].includes(b.id);
+    h+=`<div class="sk${weak?" weak":""}"><div class="sn">${b.label}</div><div class="sv">${n}/24</div><div class="b"><i style="width:${Math.round(n/24*100)}%"></i></div></div>`;
+  }
+  const s=streak();
+  h+=`</div><div class="streak">Current streak: <b>${s}</b> day${s===1?"":"s"} · speaking, writing and vocabulary are your weak skills — watch those three bars</div></div>`;
+
+  h+=`<div class="tabs" role="tablist">`;
+  for(let w=1;w<=4;w++){
+    let wd=0; for(let j=(w-1)*6;j<w*6;j++) wd+=dcount(j);
+    h+=`<button role="tab" class="tab${wd===30?" full":""}" aria-selected="${w===week}" data-w="${w}">Week ${w} · ${wd}/30</button>`;
+  }
+  h+=`</div>`;
+
+  for(let k=(week-1)*6;k<week*6;k++){
+    const d=D[k], dt=dates[k], now=same(dt,today), n=dcount(k);
+    h+=`<div class="day${n===5?" done":""}${now?" now":""}">
+      <div class="dh"><span class="dnum">Day ${k+1}</span><span class="dth">${esc(d[0])}</span>
+      <span class="dct${now?" now":""}">${now?"Today · ":""}${fmt(dt)} · ${n}/5</span></div>`;
+
+    h+=rowStart(k,"v","Words","15 min")
+      +`<div class="rt">Write each word by hand in your own sentence about today's theme, then cover and recall all ten.</div><div class="words">`
+      +d[1].split(" ").map(x=>`<span>${x}</span>`).join("")+`</div>`+rowEnd();
+
+    h+=rowStart(k,"r","Read","20 min")
+      +`<div class="rt">Read once for meaning, again marking unknown words. Save five.</div>`
+      +`<a class="src" href="${SRC[d[2]].u}" target="_blank" rel="noopener">${SRC[d[2]].n} → search: ${esc(d[3])} ↗</a>`+rowEnd();
+
+    h+=rowStart(k,"l","Listen","20 min")
+      +`<div class="rt">Once with no text, taking notes. Then again with the transcript.</div>`
+      +`<a class="src" href="${SRC[d[4]].u}" target="_blank" rel="noopener">${SRC[d[4]].n} → search: ${esc(d[5])} ↗</a>`+rowEnd();
+
+    h+=rowStart(k,"s","Speak","15 min")
+      +`<div class="rt">${esc(d[6])}</div><div class="hint">Record 90 seconds. Listen back. Record again, better. Keep both.</div>`+rowEnd();
+
+    h+=rowStart(k,"w","Write",d[8]?"30 min":"20 min")
+      +`<div class="rt">${d[8]?'<span class="long">LONG 300</span>':""}${esc(d[7])}</div>`
+      +`<a class="src" href="${SRC.WI.u}" target="_blank" rel="noopener">Check it on Write &amp; Improve ↗</a>`+rowEnd();
+
+    h+=`<div class="notewrap"><textarea class="note" data-note="${k}" placeholder="Notes for day ${k+1} — new words, what was hard…">${esc(state["n"+k]||"")}</textarea></div></div>`;
+  }
+
+  const ck="cp"+week, cd=!!state[ck];
+  h+=`<div class="cp${cd?" done":""}"><div class="cph"><button class="tick" aria-pressed="${cd}" data-k="${ck}" aria-label="Mark checkpoint done">${TICK}</button>
+    <div class="rc"><div class="cpl">Week ${week} checkpoint</div><div class="rt">${esc(CP[week-1])}</div>
+    <textarea class="note" style="margin-top:9px" data-note="cpn${week}" placeholder="Your result…">${esc(state["ncpn"+week]||"")}</textarea>
+    </div></div></div>`;
+
+  h+=`<div class="refs"><h2>Your four sources</h2><p>Search each site for the day's theme and take the first thing that fits. Don't browse — choosing is not studying.</p><div class="reflist">`;
+  for(const [k2,desc] of [["BNE","Reading plus audio, several difficulty levels"],["BBC","Six-minute episodes, always with a transcript"],["TC","Academic writing aimed at the public"],["WI","Free instant feedback on your writing, rated by CEFR level"],["EF","Free level test — use it at the week 3 checkpoint"]]){
+    h+=`<a class="ref" href="${SRC[k2].u}" target="_blank" rel="noopener"><b>${k2}</b><span class="rd">${SRC[k2].n}<i>${desc}</i></span><span class="go">↗</span></a>`;
+  }
+  h+=`</div></div>`;
+
+  h+=`<div class="foot"><span id="st">${user?"Synced to "+esc(user.email):"This device only"}</span>
+      <button data-reset="1">Clear everything</button>
+      ${user?`<button data-out="1">Sign out</button>`:""}</div>`;
+
+  app.innerHTML=h;
+}
+
+document.addEventListener("click",async e=>{
+  const el=e.target.closest("[data-k],[data-w],[data-reset],[data-out]");
+  if(!el) return;
+  if(el.dataset.k){ const k=el.dataset.k; state[k]?delete state[k]:state[k]=1; save(); render(); return; }
+  if(el.dataset.w){ week=+el.dataset.w; render(); window.scrollTo({top:0,behavior:"smooth"}); return; }
+  if(el.dataset.out){ await sb.auth.signOut(); user=null; state={}; try{localStorage.removeItem(CACHE)}catch(e2){} renderAuth(); return; }
+  if(el.dataset.reset && confirm("Clear every tick and note from all four weeks? This cannot be undone.")){ state={}; save(); render(); }
+});
+document.addEventListener("input",e=>{
+  const t=e.target;
+  if(t.dataset && t.dataset.note!==undefined){ state["n"+t.dataset.note]=t.value; save(); }
+});
+
+/* ---------- boot ---------- */
+(async()=>{
+  if(!CONFIGURED){ renderAuth(); return; }
+  const {data}=await sb.auth.getSession();
+  if(data.session){ user=data.session.user; await loadState(); render(); }
+  else renderAuth();
+})();
+</script>
+</body>
+</html>
