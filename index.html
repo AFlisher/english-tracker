@@ -136,8 +136,15 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
 const CONFIGURED = !SUPABASE_URL.startsWith("PASTE") && !SUPABASE_ANON_KEY.startsWith("PASTE");
 const sb = CONFIGURED ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+// Existing-account start-date override.
+// Put the existing account's email here to make its Day 1 = 22 Aug 2026.
+const EXISTING_ACCOUNT_STARTS = {
+  "ahmedfjd11@gmail.com": "2026-08-22"
+};
 const CACHE = "eng-cache-v1";
-const START = new Date(2026, 7, 8);
+let START = null;
+let dates = [];
 
 const BLOCKS = [
   {id:"v", label:"Words",  min:"15 min"},
@@ -188,7 +195,18 @@ const CP = [
 
 const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-const dates=[]; { let c=new Date(START); while(dates.length<24){ if(c.getDay()!==5) dates.push(new Date(c)); c.setDate(c.getDate()+1);} }
+const localDateKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const dateFromKey=s=>{const [y,m,d]=String(s).split("-").map(Number); return new Date(y,m-1,d);};
+function buildDates(start){
+  const out=[];
+  let c=new Date(start);
+  c.setHours(0,0,0,0);
+  while(out.length<24){
+    if(c.getDay()!==5) out.push(new Date(c));
+    c.setDate(c.getDate()+1);
+  }
+  return out;
+}
 const same=(a,b)=>a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
 const fmt=d=>`${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`;
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
@@ -197,7 +215,18 @@ const TICK='<svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.3
 let state={}, week=1, user=null, timer=null, signup=false;
 const today=new Date();
 const app=document.getElementById("app");
-for(let i=0;i<24;i++) if(same(dates[i],today)) week=Math.floor(i/6)+1;
+
+function setUserStartDate(){
+  const override = user?.email ? EXISTING_ACCOUNT_STARTS[user.email.trim().toLowerCase()] : null;
+  const metaDate=user?.user_metadata?.start_date;
+  const createdDate=user?.created_at ? localDateKey(new Date(user.created_at)) : null;
+  const key=override || metaDate || createdDate || localDateKey(new Date());
+  START=dateFromKey(key);
+  dates=buildDates(START);
+  week=1;
+  for(let i=0;i<24;i++) if(same(dates[i],today)) week=Math.floor(i/6)+1;
+  if(today < dates[0]) week=1;
+}
 
 const on=(i,b)=>!!state["d"+i+b];
 const dcount=i=>BLOCKS.reduce((n,b)=>n+(on(i,b.id)?1:0),0);
@@ -234,7 +263,7 @@ function renderAuth(msg,cls){
     <div class="eyebrow">B1+ → B2 · 24 days</div>
     <h1>My English</h1>
     <p>${CONFIGURED
-      ? "Sign in and your ticks follow you to any device — phone, iPad, laptop."
+      ? "Sign in and your ticks follow you to any device — phone, iPad, laptop. Your 24-day plan starts from the day you create your account."
       : "<b>Not connected yet.</b> Open index.html and paste your two Supabase keys at the top, then upload again."}</p>
     ${msg?`<div class="msg ${cls||"err"}">${esc(msg)}</div>`:""}
     ${CONFIGURED?`
@@ -258,11 +287,16 @@ async function doAuth(){
   if(!email||password.length<6){ renderAuth("Enter your email and a password of at least 6 characters."); return; }
   btn.disabled=true; btn.textContent="Working…";
   const {data,error}= signup
-    ? await sb.auth.signUp({email,password})
+    ? await sb.auth.signUp({
+        email,
+        password,
+        options:{data:{start_date:localDateKey(new Date())}}
+      })
     : await sb.auth.signInWithPassword({email,password});
   if(error){ renderAuth(error.message); return; }
   if(!data.session){ renderAuth("Account created. Check your email to confirm, then sign in.","ok"); signup=false; return; }
   user=data.session.user;
+  setUserStartDate();
   await loadState(); render();
 }
 
@@ -275,7 +309,8 @@ const rowEnd=()=>`</div></div>`;
 
 function render(){
   const done=total(), pct=Math.round(done/120*100);
-  let h=`<div class="eyebrow">B1+ → B2 · 8 Aug – 3 Sep 2026 · Fridays off</div><h1>Four weeks, twenty-four days</h1>`;
+  const endDate=dates[dates.length-1];
+  let h=`<div class="eyebrow">B1+ → B2 · Started ${fmt(START)} · ends ${fmt(endDate)} · Fridays off</div><h1>Four weeks, twenty-four days</h1>`;
 
   h+=`<div class="dash"><div class="big"><b>${done}</b><span>of 120 blocks<br>${fullDays()} full days</span><span class="pct">${pct}%</span></div>
       <div class="bar"><i style="width:${pct}%"></i></div><div class="skills">`;
@@ -345,7 +380,13 @@ document.addEventListener("click",async e=>{
   if(!el) return;
   if(el.dataset.k){ const k=el.dataset.k; state[k]?delete state[k]:state[k]=1; save(); render(); return; }
   if(el.dataset.w){ week=+el.dataset.w; render(); window.scrollTo({top:0,behavior:"smooth"}); return; }
-  if(el.dataset.out){ await sb.auth.signOut(); user=null; state={}; try{localStorage.removeItem(CACHE)}catch(e2){} renderAuth(); return; }
+  if(el.dataset.out){
+    await sb.auth.signOut();
+    user=null; state={}; START=null; dates=[]; week=1;
+    try{localStorage.removeItem(CACHE)}catch(e2){}
+    renderAuth();
+    return;
+  }
   if(el.dataset.reset && confirm("Clear every tick and note from all four weeks? This cannot be undone.")){ state={}; save(); render(); }
 });
 document.addEventListener("input",e=>{
@@ -357,8 +398,12 @@ document.addEventListener("input",e=>{
 (async()=>{
   if(!CONFIGURED){ renderAuth(); return; }
   const {data}=await sb.auth.getSession();
-  if(data.session){ user=data.session.user; await loadState(); render(); }
-  else renderAuth();
+  if(data.session){
+    user=data.session.user;
+    setUserStartDate();
+    await loadState();
+    render();
+  } else renderAuth();
 })();
 </script>
 </body>
